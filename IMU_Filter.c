@@ -505,10 +505,17 @@ static U1 Convert_position_to_coordinate(ST_COORDINATE *apst_Coordinate){
 	f_Distance = sqrtf(st_ESEKF_element.f_Pos[0][0] * st_ESEKF_element.f_Pos[0][0] + st_ESEKF_element.f_Pos[1][0] * st_ESEKF_element.f_Pos[1][0]);
 	//Convert to coordinate
 	f_Angular_dis = f_Distance/f_Earth_radius;
-	apst_Coordinate->f_Latitude = asinf(sinf(af_Latitude_prev_rad) * cosf(f_Angular_dis) + 
-									cosf(af_Latitude_prev_rad) * sinf(f_Angular_dis) * cosf(f_Bearing_angle)) * (180.0f / M_PI);
-	apst_Coordinate->f_Longtitude = (af_Longtitude_prev_rad + atan2f(sinf(f_Bearing_angle) * sinf(f_Angular_dis) * cosf(af_Latitude_prev_rad), 
-									cosf(f_Angular_dis) - sinf(af_Latitude_prev_rad) * sinf(af_Latitude_prev_rad))) * (180.0f / M_PI);
+	// Compute new latitude (radians) first, because longitude formula needs sin(lat2)
+	const float af_Latitude_new_rad = asinf(
+		sinf(af_Latitude_prev_rad) * cosf(f_Angular_dis) +
+		cosf(af_Latitude_prev_rad) * sinf(f_Angular_dis) * cosf(f_Bearing_angle)
+	);
+
+	apst_Coordinate->f_Latitude = af_Latitude_new_rad * (180.0f / M_PI);
+	apst_Coordinate->f_Longtitude = (af_Longtitude_prev_rad + atan2f(
+		sinf(f_Bearing_angle) * sinf(f_Angular_dis) * cosf(af_Latitude_prev_rad),
+		cosf(f_Angular_dis) - sinf(af_Latitude_prev_rad) * sinf(af_Latitude_new_rad)
+	)) * (180.0f / M_PI);
 
 	return U1TRUE;
 }

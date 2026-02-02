@@ -183,6 +183,12 @@ void Inverse_matrix_3x3(float af_Matrix_in[3][3], float af_Matrix_out[3][3]){
 				   af_Matrix_in[0][1] * (af_Matrix_in[1][0] * af_Matrix_in[2][2] - af_Matrix_in[1][2] * af_Matrix_in[2][0]) +
 				   af_Matrix_in[0][2] * (af_Matrix_in[1][0] * af_Matrix_in[2][1] - af_Matrix_in[1][1] * af_Matrix_in[2][0]);
 
+	// Guard against singular / near-singular matrices to avoid NaNs/Infs
+	if (fabsf(af_Det) < EPS) {
+		memset(af_Matrix_out, 0, sizeof(float) * 3 * 3);
+		return;
+	}
+
 	float af_Inv_Det = 1.0f / af_Det;
 
 	af_Matrix_out[0][0] =  (af_Matrix_in[1][1] * af_Matrix_in[2][2] - af_Matrix_in[1][2] * af_Matrix_in[2][1]) * af_Inv_Det;
